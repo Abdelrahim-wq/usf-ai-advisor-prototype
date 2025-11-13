@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>USF AI Academic Advisor - Muma College of Business</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: #f4f5f7; color: #111827; }
+    .app-shell { max-width: 1100px; margin: 20px auto; background: #ffffff; border-radius: 16px; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12); overflow: hidden; border: 1px solid #e5e7eb; }
+    .app-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid #e5e7eb; background: linear-gradient(90deg, #115e37, #166534); color: #ecfdf5; }
+    .app-header-left { display: flex; align-items: center; gap: 12px; }
+    .logo-circle { width: 36px; height: 36px; border-radius: 999px; border: 2px solid #bbf7d0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+    .app-title { font-size: 18px; font-weight: 700; }
+    .app-subtitle { font-size: 12px; opacity: 0.85; }
+    .badge { padding: 4px 10px; border-radius: 999px; background: rgba(15, 23, 42, 0.18); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; }
+    .app-body { display: grid; grid-template-columns: 320px 1fr; min-height: 540px; }
+    .sidebar { border-right: 1px solid #e5e7eb; background: #f9fafb; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px; }
+    .section-title { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 6px; }
+    .card { background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 12px 12px 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03); }
+    .card-header { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .card-sub { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+    label { font-size: 12px; font-weight: 500; color: #4b5563; display: block; margin-bottom: 4px; }
+    select, input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 13px; outline: none; }
+    select:focus, input:focus { border-color: #16a34a; box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.45); }
+    .field { margin-bottom: 8px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .pill { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px dashed #d1d5db; color: #6b7280; }
+    .btn-primary { width: 100%; margin-top: 6px; border: none; border-radius: 999px; padding: 9px 12px; background: linear-gradient(135deg, #16a34a, #22c55e); color: white; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 8px 18px rgba(16, 185, 129, 0.35); transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease; }
+    .btn-primary:hover { filter: brightness(1.03); box-shadow: 0 10px 22px rgba(16, 185, 129, 0.45); transform: translateY(-1px); }
+    .btn-secondary { width: 100%; margin-top: 8px; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 500; border: 1px solid #d1d5db; background: #ffffff; cursor: pointer; color: #374151; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { padding: 4px 9px; border-radius: 999px; background: #ecfdf3; color: #166534; font-size: 11px; border: 1px solid #bbf7d0; }
+    .status-bar { display: flex; align-items: center; justify-content: space-between; font-size: 11px; padding: 7px 9px; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; margin-top: 4px; }
+    .status-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+    .status-badge.ok { background: #dcfce7; color: #166534; }
+    .status-badge.warn { background: #fef3c7; color: #92400e; }
+    .main { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .h-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .h-title { font-size: 18px; font-weight: 700; }
+    .h-sub { font-size: 12px; color: #6b7280; }
+    .tag-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid #d1d5db; color: #4b5563; background: #f9fafb; }
+    .layout-grid { display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 14px; align-items: flex-start; }
+    .panel { background: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 12px 12px 14px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+    .panel-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .panel-title { font-size: 14px; font-weight: 600; }
+    .panel-sub { font-size: 11px; color: #6b7280; }
+    .mini-pill { font-size: 10px; padding: 3px 7px; border-radius: 999px; background: #fefce8; color: #854d0e; border: 1px solid #facc15; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { padding: 6px 6px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; }
+    tr:last-child td { border-bottom: none; }
+    .pill-good { font-size: 10px; padding: 3px 7px; border-radius: 999px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .pill-risk { font-size: 10px; padding: 3px 7px; border-radius: 999px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .chat-window { border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; display: flex; flex-direction: column; height: 260px; overflow: hidden; }
+    .chat-messages { flex: 1; padding: 10px 10px 4px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .msg { max-width: 88%; padding: 6px 9px; border-radius: 10px; }
+    .msg-user { margin-left: auto; background: #dbeafe; color: #1e3a8a; border-bottom-right-radius: 2px; }
+    .msg-ai { margin-right: auto; background: #ecfdf3; color: #064e3b; border-bottom-left-radius: 2px; }
+    .msg-meta { font-size: 10px; color: #9ca3af; margin-top: 1px; }
+    .chat-input-row { display: flex; border-top: 1px solid #e5e7eb; background: #ffffff; }
+    .chat-input-row input { border: none; border-radius: 0; padding: 8px 10px; font-size: 12px; }
+    .chat-input-row input:focus { outline: none; box-shadow: none; }
+    .chat-send { border: none; padding: 0 14px; font-size: 12px; font-weight: 600; background: #16a34a; color: white; cursor: pointer; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .chip-ghost { font-size: 11px; padding: 4px 8px; border-radius: 999px; border: 1px dashed #d1d5db; color: #6b7280; background: #ffffff; }
+    .export-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11px; color: #6b7280; }
+    .export-btn { border-radius: 999px; padding: 6px 10px; font-size: 11px; border: 1px solid #d1d5db; background: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .export-dot { width: 7px; height: 7px; border-radius: 999px; background: #22c55e; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) {
+      .app-body { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid #e5e7eb; }
+      .layout-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-header-left">
+        <div class="logo-circle">U</div>
+        <div>
+          <div class="app-title">USF AI Academic Advisor</div>
+          <div class="app-subtitle">Muma College of Business • Prototype Demo</div>
+        </div>
+      </div>
+      <div class="badge">Student Alpha • Internal Demo</div>
+    </header>
+    <div class="app-body">
+      <aside class="sidebar">
+        <div>
+          <div class="section-title">Student setup</div>
+          <div class="card">
+            <div class="card-header">
+              <span>Profile</span>
+              <span style="font-size:11px;color:#6b7280;">UID: 1234567</span>
+            </div>
+            <div class="card-sub">Tell the advisor who you are so it can personalize your plan.</div>
+            <div class="field">
+              <label for="major">Major</label>
+              <select id="major">
+                <option value="Business Analytics & AI">Business Analytics & AI</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Finance">Finance</option>
+                <option value="Accounting">Accounting</option>
+                <option value="Management">Management</option>
+                <option value="MIS">MIS</option>
+                <option value="Supply Chain">Supply Chain</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gpa">Current USF GPA</label>
+              <input id="gpa" type="number" step="0.01" min="0" max="4" value="3.10" />
+            </div>
+            <div class="field">
+              <label for="credits">Completed Credits</label>
+              <input id="credits" type="number" step="1" min="0" value="33" />
+            </div>
+            <div class="pill-row">
+              <div class="pill">Catalog Year: 2024–2025</div>
+              <div class="pill">Pre-Business</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Degree audit</div>
+          <div class="card">
+            <div class="card-header">
+              <span>Upload Audit (Demo)</span>
+              <span style="font-size:11px;color:#22c55e;">✓ Simulated</span>
+            </div>
+            <div class="card-sub">In production, students upload their official degree audit PDF.</div>
+            <button class="btn-secondary" onclick="simulateAudit()">Use Sample Audit</button>
+            <div id="auditStatus" class="status-bar" style="display:none;margin-top:8px;">
+              <div>
+                <div style="font-size:11px;font-weight:600;">Audit Loaded</div>
+                <div style="font-size:11px;">4 / 7 pre-reqs completed • 1 term behind on math</div>
+              </div>
+              <div class="status-badge warn">Behind 1 term</div>
+            </div>
+            <div class="chips" id="auditChips" style="display:none;">
+              <div class="chip">Completed: ECO 2023, CGS 2100, ENC 1101, ENC 1102</div>
+              <div class="chip">Missing: ACG 2021, ACG 2071, MAC 2311</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">Plan generation</div>
+          <div class="card">
+            <div class="card-header">
+              <span>3-Semester Plan</span>
+            </div>
+            <div class="card-sub">The AI will build a clean schedule that respects all pre-req chains.</div>
+            <button class="btn-primary" onclick="generatePlan()">Generate Plan</button>
+            <button class="btn-secondary" onclick="resetDemo()">Reset Demo</button>
+            <div class="chip-row">
+              <div class="chip-ghost">Fall 2026 • Spring 2027 • Summer 2027</div>
+              <div class="chip-ghost">Muma requirements baked in</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="h-row">
+          <div>
+            <div class="h-title">Interactive Advising Workspace</div>
+            <div class="h-sub">This is what a USF student would see when using the AI advisor instead of waiting weeks for an appointment.</div>
+            <div class="tag-strip">
+              <div class="tag">Real-time schedules</div>
+              <div class="tag">Policy-aware</div>
+              <div class="tag">Major-specific logic</div>
+              <div class="tag">Advisor-ready exports</div>
+            </div>
+          </div>
+          <div class="status-bar" style="max-width:260px;">
+            <div>
+              <div style="font-size:11px;font-weight:600;">Graduation Projection</div>
+              <div style="font-size:11px;">On track for May 2029 (if plan followed)</div>
+            </div>
+            <div class="status-badge ok">On Track</div>
+          </div>
+        </div>
+        <div class="layout-grid">
+          <section class="panel" id="planPanel">
+            <div class="panel-title-row">
+              <div>
+                <div class="panel-title">3-Semester Plan (Demo)</div>
+                <div class="panel-sub">Auto-generated for <span id="planMajor">Business Analytics & AI</span> based on sample audit.</div>
+              </div>
+              <div class="mini-pill">Student view</div>
+            </div>
+            <div id="planPlaceholder" style="font-size:12px;color:#6b7280;margin-top:6px;">
+              Click <b>“Generate Plan”</b> on the left to see how the AI instantly builds a schedule from the student’s major and audit.
+            </div>
+            <div id="planTables" class="hidden">
+              <div style="font-size:12px;color:#4b5563;margin-bottom:4px;">Plan covers the next three terms with all critical pre-reqs sequenced correctly.</div>
+
+              <h4 style="font-size:12px;font-weight:600;margin-top:6px;">Fall 2026</h4>
+              <table>
+                <thead>
+                  <tr><th>Course</th><th>Title</th><th>Type</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>MAC 2311</td><td>Calculus I</td><td>Critical Path</td><td><span class="pill-risk">Behind 1 term • Must pass ≥ C</span></td>
+                  </tr>
+                  <tr>
+                    <td>ACG 2021</td><td>Financial Accounting</td><td>Pre-Req</td><td><span class="pill-good">Required for all Muma majors</span></td>
+                  </tr>
+                  <tr>
+                    <td>BUL 3320</td><td>Law & Business I</td><td>Core</td><td>Pairs well with fall workload</td>
+                  </tr>
+                  <tr>
+                    <td>GEB 3033</td><td>Business Skills & Best Practices</td><td>Core</td><td>Improves internship readiness</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h4 style="font-size:12px;font-weight:600;margin-top:10px;">Spring 2027</h4>
+              <table>
+                <thead>
+                  <tr><th>Course</th><th>Title</th><th>Type</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>ACG 2071</td><td>Managerial Accounting</td><td>Pre-Req</td><td>Builds on ACG 2021</td>
+                  </tr>
+                  <tr>
+                    <td>QMB 2100</td><td>Business & Econ Statistics I</td><td>Critical Path</td><td><span class="pill-risk">Major requires ≥ B</span></td>
+                  </tr>
+                  <tr>
+                    <td>MAR 3023</td><td>Basic Marketing</td><td>Core</td><td>Opens upper-level marketing options</td>
+                  </tr>
+                  <tr>
+                    <td>ISM 3011</td><td>Info Systems in Organizations</td><td>Core</td><td>Foundation for analytics courses</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h4 style="font-size:12px;font-weight:600;margin-top:10px;">Summer 2027</h4>
+              <table>
+                <thead>
+                  <tr><th>Course</th><th>Title</th><th>Type</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>QMB 3200</td><td>Business & Econ Statistics II</td><td>Critical Path</td><td><span class="pill-risk">Major requires ≥ B</span></td>
+                  </tr>
+                  <tr>
+                    <td>FIN 3403</td><td>Finance</td><td>Core</td><td>Pairs well with QMB 3200</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="export-row">
+                <div>Plan synced with degree audit • No time conflicts • All pre-req rules respected.</div>
+                <button class="export-btn">
+                  <span class="export-dot"></span>
+                  <span>Export as Advisor PDF</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-title-row">
+              <div>
+                <div class="panel-title">AI Advisor Chat</div>
+                <div class="panel-sub">Students ask real advising questions. The AI answers instantly, using USF rules.</div>
+              </div>
+              <div class="mini-pill">Advisor replacement layer</div>
+            </div>
+            <div class="chat-window">
+              <div class="chat-messages" id="chatMessages">
+                <div class="msg msg-ai">
+                  Hi, I’m your AI advisor for Muma College of Business. Ask me about your plan, GPA rules, or whether you’re on track to graduate.
+                  <div class="msg-meta">AI • just now</div>
+                </div>
+              </div>
+              <div class="chat-input-row">
+                <input id="chatInput" type="text" placeholder="Try: Am I behind? or What GPA do I need for Business Analytics & AI?" onkeydown="if(event.key==='Enter'){sendMessage();}" />
+                <button class="chat-send" onclick="sendMessage()">Send</button>
+              </div>
+            </div>
+            <div class="chip-row">
+              <div class="chip-ghost" onclick="quickAsk('Am I behind?')">“Am I behind?”</div>
+              <div class="chip-ghost" onclick="quickAsk('What GPA do I need for my major?')">“What GPA do I need?”</div>
+              <div class="chip-ghost" onclick="quickAsk('Can I switch to Marketing and still graduate on time?')">Switch major</div>
+              <div class="chip-ghost" onclick="quickAsk('Explain my next 3 semesters')">Explain my plan</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script>
+    function simulateAudit() {
+      const status = document.getElementById('auditStatus');
+      const chips = document.getElementById('auditChips');
+      status.style.display = 'flex';
+      chips.style.display = 'flex';
+    }
+    function generatePlan() {
+      const major = document.getElementById('major').value;
+      document.getElementById('planMajor').textContent = major;
+      document.getElementById('planPlaceholder').classList.add('hidden');
+      document.getElementById('planTables').classList.remove('hidden');
+    }
+    function resetDemo() {
+      document.getElementById('auditStatus').style.display = 'none';
+      document.getElementById('auditChips').style.display = 'none';
+      document.getElementById('planPlaceholder').classList.remove('hidden');
+      document.getElementById('planTables').classList.add('hidden');
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="msg msg-ai">
+          Hi, I’m your AI advisor for Muma College of Business. Ask me about your plan, GPA rules, or whether you’re on track to graduate.
+          <div class="msg-meta">AI • just now</div>
+        </div>
+      `;
+      document.getElementById('chatInput').value = '';
+    }
+    function appendMessage(text, isUser) {
+      const container = document.getElementById('chatMessages');
+      const msg = document.createElement('div');
+      msg.className = 'msg ' + (isUser ? 'msg-user' : 'msg-ai');
+      msg.innerHTML = text + `<div class="msg-meta">${isUser ? 'You' : 'AI'} • just now</div>`;
+      container.appendChild(msg);
+      container.scrollTop = container.scrollHeight;
+    }
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendMessage(text, true);
+      input.value = '';
+      setTimeout(() => {
+        appendMessage(getAIResponse(text), false);
+      }, 300);
+    }
+    function quickAsk(text) {
+      const input = document.getElementById('chatInput');
+      input.value = text;
+      sendMessage();
+    }
+    function getAIResponse(q) {
+      const lower = q.toLowerCase();
+      const major = document.getElementById('major').value;
+      const gpa = parseFloat(document.getElementById('gpa').value || '3.1');
+      if (lower.includes('behind')) {
+        return "Based on the sample audit, you are <b>one term behind on your math requirement</b> (MAC 2311). If you take it in Fall 2026 as planned, you will be fully back on track for a May 2029 graduation.";
+      }
+      if (lower.includes('gpa')) {
+        return `For the <b>${major}</b> major, you need at least a <b>2.0 USF GPA</b> plus minimum grades of <b>B</b> in QMB 2100 and QMB 3200. Your current GPA is <b>${gpa.toFixed(2)}</b>, which is above the minimum, but you should aim for 3.0+ to stay competitive for internships.`;
+      }
+      if (lower.includes('switch') || lower.includes('marketing')) {
+        return "If you switch to <b>Marketing</b>, you will no longer need Calculus, and QMB grade requirements are less strict (typically C or better). Most of your current courses will still apply, and your graduation date could move up by about <b>one semester</b>, depending on your remaining electives.";
+      }
+      if (lower.includes('explain') || lower.includes('plan')) {
+        return "Your next three terms prioritize <b>critical path courses</b> for Muma: Fall focuses on MAC 2311 and ACG 2021, Spring locks in QMB 2100 and foundational business core, and Summer finishes QMB 3200 and FIN 3403. This sequencing avoids pre-req bottlenecks and keeps you eligible for upper-level analytics courses on time.";
+      }
+      if (lower.includes('graduate')) {
+        return "If you follow this plan and pass all critical courses (especially MAC 2311, QMB 2100, and QMB 3200) with the required grades, you are projected to graduate in <b>May 2029</b>. Any delays in math or QMB could push that back by one or more terms.";
+      }
+      return "Here’s how I work in this prototype: I read your major and simulated audit, then give answers that match Muma policies and pre-req rules. In production, I would be connected directly to your live degree audit, course schedule, and the USF catalog so that every answer is fully up to date and advisor-grade accurate.";
+    }
+  </script>
+</body>
+</html>
